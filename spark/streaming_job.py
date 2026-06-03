@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 
-from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 
 from config.settings import (
@@ -27,7 +26,7 @@ def build_spark() -> SparkSession:
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.shuffle.partitions", "4")
     )
-    return configure_spark_with_delta_pip(builder).getOrCreate()
+    return builder.getOrCreate()
 
 
 def write_delta_stream(df, path, checkpoint_path, output_mode="append"):

@@ -3,6 +3,7 @@
 from pyspark.sql import DataFrame
 from pyspark.sql.functions import col, expr, from_json, to_timestamp, window
 
+from config.settings import METRICS_WATERMARK_DELAY, METRICS_WINDOW_DURATION
 from spark.schemas import transaction_schema
 
 
@@ -40,9 +41,9 @@ def enrich_transactions(transactions_df: DataFrame) -> DataFrame:
 def aggregate_sales(enriched_df: DataFrame) -> DataFrame:
     """Calculate rolling sales metrics per store and product."""
     return (
-        enriched_df.withWatermark("event_timestamp", "5 minutes")
+        enriched_df.withWatermark("event_timestamp", METRICS_WATERMARK_DELAY)
         .groupBy(
-            window(col("event_timestamp"), "1 minute"),
+            window(col("event_timestamp"), METRICS_WINDOW_DURATION),
             col("store_id"),
             col("store_city"),
             col("store_state"),

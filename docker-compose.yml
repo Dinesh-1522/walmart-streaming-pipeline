@@ -27,16 +27,17 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
 
   spark:
-    image: bitnami/spark:3.5.1
+    image: apache/spark:3.5.1
     container_name: walmart-spark
     depends_on:
       - kafka
     environment:
-      SPARK_MODE: master
+      HOME: /tmp/spark-home
+      PYTHONPATH: /app
     ports:
       - "8080:8080"
       - "4040:4040"
     volumes:
       - ./:/app
     working_dir: /app
-    command: sleep infinity
+    command: /bin/bash -c "mkdir -p /tmp/spark-home/.ivy2/cache /tmp/spark-home/.ivy2/jars && sleep infinity"

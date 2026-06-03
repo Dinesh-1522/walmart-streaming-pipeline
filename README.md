@@ -155,7 +155,7 @@ Spark treats incoming Kafka data like a table that never stops growing.
 
 ### Watermark
 
-A rule for late data. This project allows events to arrive up to 5 minutes late for windowed metrics.
+A rule for late data. This project uses a short 30-second demo watermark so local metrics appear quickly. In a real retail pipeline, this might be 5 to 15 minutes depending on store network delay.
 
 ### Checkpoint
 
@@ -190,9 +190,25 @@ python -m producer.pos_producer --events-per-second 3
 Start the Spark streaming job inside the Spark container:
 
 ```bash
-docker compose exec spark spark-submit \
+docker compose exec -e PYTHONPATH=/app spark spark-submit \
   --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,io.delta:delta-spark_2.12:3.2.0 \
   /app/spark/streaming_job.py
+```
+
+If `spark-submit` is not on `PATH` inside the Spark container, use the full path:
+
+```bash
+docker compose exec -e PYTHONPATH=/app spark /opt/spark/bin/spark-submit \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,io.delta:delta-spark_2.12:3.2.0 \
+  /app/spark/streaming_job.py
+```
+
+Verify Delta table counts after publishing data:
+
+```bash
+docker compose exec -e PYTHONPATH=/app spark /opt/spark/bin/spark-submit \
+  --packages io.delta:delta-spark_2.12:3.2.0 \
+  /app/spark/verify_delta.py
 ```
 
 Stop everything:

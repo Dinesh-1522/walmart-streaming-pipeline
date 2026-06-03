@@ -3,4 +3,6 @@ __pycache__/
 .venv/
 data/delta/
 data/checkpoints/
+metastore_db/
+derby.log
 .DS_Store
